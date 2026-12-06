@@ -19,18 +19,18 @@ Xiaomi のノート PC についている、使い道のない「AI キー」を
 
 ## インストール
 
-1. ビルドする（[Rust](https://rustup.rs/) が必要）
+1. [Releases](https://github.com/tainakanchu/xiaomi-ai-key/releases/latest) から `xiaomi-ai-key-vX.Y.Z-x86_64-windows.zip` をダウンロードして展開する（`.sha256` でハッシュを確認できます）
 
-   ```powershell
-   cargo build --release
-   ```
+   自分でビルドする場合は [Rust](https://rustup.rs/) を入れて `cargo build --release`（`target\release\xiaomi-ai-key.exe` ができます）
 
 2. 好きな場所に置く（例）
 
    ```powershell
    New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Programs\xiaomi-ai-key"
-   Copy-Item target\release\xiaomi-ai-key.exe "$env:LOCALAPPDATA\Programs\xiaomi-ai-key\"
+   Copy-Item xiaomi-ai-key.exe "$env:LOCALAPPDATA\Programs\xiaomi-ai-key\"
    ```
+
+   Windows SmartScreen に「認識されないアプリ」と出た場合は、署名していないためです。「詳細情報」→「実行」で起動できます。
 
 3. ログオン時に自動起動させる
 
@@ -88,6 +88,15 @@ Remove-Item -Recurse "$env:LOCALAPPDATA\Programs\xiaomi-ai-key"
 ## 免責
 
 非公式のツールです。Xiaomi、Anthropic とは一切関係ありません。"Xiaomi"、"Claude" は各社の商標で、ここでは対応機種や起動対象を説明するためだけに使っています。
+
+## リリースの作り方（メンテナ向け）
+
+`Cargo.toml` の `version` を上げてコミットし、同じバージョンのタグを push すると、GitHub Actions が exe をビルドして Release を作ります。
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
 
 ## License
 
