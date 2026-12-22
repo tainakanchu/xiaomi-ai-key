@@ -2,6 +2,8 @@
 //! 前面に出す / 最小化するトグル常駐ツール。設定は config.rs を参照。
 //! 外部クレート無し、Win32 API を直接叩く。
 #![windows_subsystem = "windows"]
+// HWND / HANDLE / BOOL は Win32 API の型名に合わせる
+#![allow(clippy::upper_case_acronyms)]
 
 mod config;
 
