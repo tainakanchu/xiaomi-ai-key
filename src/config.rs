@@ -179,6 +179,32 @@ mod tests {
     }
 
     #[test]
+    fn bad_values_keep_defaults() {
+        let c = Config::parse("vk = 0xZZ\nscan = -1\ndebounce_ms = fast\ntoggle = maybe\n");
+        assert_eq!((c.vk, c.scan, c.debounce_ms, c.toggle), (0x16, 0xF2, 400, true));
+        assert_eq!(c.warnings.len(), 4);
+    }
+
+    #[test]
+    fn empty_paths_use_defaults() {
+        let c = Config::parse("exe =\nmatch_dir =\n");
+        let defaults = Config::parse("");
+        assert_eq!((c.exe, c.match_dir), (defaults.exe, defaults.match_dir));
+        assert!(c.warnings.is_empty());
+    }
+
+    #[test]
+    fn match_dir_limits_target_windows() {
+        for dir in [r"D:\Apps", r"D:\Apps\"] {
+            let c = Config::parse(&format!("exe = foo.exe\nmatch_dir = {dir}\n"));
+            assert!(c.matches(r"d:\apps\FOO.exe"));
+            assert!(c.matches(r"D:\Apps\1.2.3\foo.exe"));
+            assert!(!c.matches(r"D:\Apps\bar.exe"));
+            assert!(!c.matches(r"D:\Apps2\foo.exe"));
+        }
+    }
+
+    #[test]
     fn expands_env() {
         std::env::set_var("XAB_TEST", "X");
         assert_eq!(expand_env("a%XAB_TEST%b%NOPE_XAB%c%"), "aXb%NOPE_XAB%c%");
